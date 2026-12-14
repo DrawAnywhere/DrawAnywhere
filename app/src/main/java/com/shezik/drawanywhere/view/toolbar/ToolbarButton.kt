@@ -78,8 +78,25 @@ internal fun createAllToolbarButtons(
     onChangeFingerDrawingEnabled: (Boolean) -> Unit,
     onCycleLockMode: () -> Unit,
     lockMode: LockMode,
+    rulerState: com.shezik.drawanywhere.view.canvas.TwoPointRulerState,
+    onRulerToggle: () -> Unit,
+    onRulerUndo: () -> Unit,
     onQuitApplication: () -> Unit
 ): List<ToolbarButton> = listOf(
+    ToolbarButton(
+        id = "ruler",
+        icon = Icons.Default.Straighten,
+        color = if (rulerState.isDrawing) Color(0xFF63F2FF) else null,
+        contentDescription = if (rulerState.isDrawing) stringResource(R.string.cancel_ruler) else stringResource(R.string.start_ruler),
+        onClick = onRulerToggle
+    ),
+    ToolbarButton(
+        id = "ruler_undo",
+        icon = Icons.AutoMirrored.Filled.Undo,
+        contentDescription = stringResource(R.string.undo_last_ruler_line),
+        isEnabled = rulerState.lines.isNotEmpty(),
+        onClick = onRulerUndo
+    ),
     ToolbarButton(
         id = "visibility",
         icon = if (uiState.canvasVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,

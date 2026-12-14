@@ -38,6 +38,7 @@ fun DrawToolbar(
     val canRedo by viewModel.canRedo.collectAsState()
     val canClearCanvas by viewModel.canClearCanvas.collectAsState()
     val lockMode by viewModel.lockMode.collectAsState()
+    val rulerState by viewModel.ruler.state.collectAsState()
 
     val haptics = LocalHapticFeedback.current
     val hScrollState = rememberScrollState()
@@ -65,6 +66,9 @@ fun DrawToolbar(
         onChangeFingerDrawingEnabled = viewModel::setFingerDrawingEnabled,
         onCycleLockMode = viewModel::cycleLockMode,
         lockMode = lockMode,
+        rulerState = rulerState,
+        onRulerToggle = viewModel.ruler::toggleFromBubble,
+        onRulerUndo = viewModel.ruler::undoLastLine,
         onQuitApplication = viewModel::quitApplication
     ).associateBy { it.id }
 

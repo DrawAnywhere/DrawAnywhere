@@ -25,6 +25,7 @@ import com.shezik.drawanywhere.model.PenType
 import com.shezik.drawanywhere.model.StrokeModifier
 import com.shezik.drawanywhere.view.canvas.CanvasViewport
 import com.shezik.drawanywhere.view.canvas.LockMode
+import com.shezik.drawanywhere.view.canvas.TwoPointRulerController
 import com.shezik.drawanywhere.view.toolbar.ToolbarOrientation
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
@@ -95,6 +96,7 @@ class DrawViewModel(
     }
     private val _uiState = MutableStateFlow(initialUiState)
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
+    val ruler = TwoPointRulerController()
 
     private val _serviceState = MutableStateFlow(initialServiceState)
     val serviceState: StateFlow<ServiceState> = _serviceState.asStateFlow()
@@ -201,6 +203,13 @@ class DrawViewModel(
     fun setCanvasPassthrough(passthrough: Boolean) {
         val newPinned = getPinSecondDrawerButtonResult("passthrough", passthrough)
         _uiState.update { it.copy(canvasPassthrough = passthrough, secondDrawerPinnedButtons = newPinned) }
+    }
+
+    fun syncCanvasPassthrough(passthrough: Boolean) {
+        _uiState.update { state ->
+            if (state.canvasPassthrough == passthrough) state
+            else state.copy(canvasPassthrough = passthrough)
+        }
     }
 
     fun setPenColor(color: Color, trackRecent: Boolean = true) {
