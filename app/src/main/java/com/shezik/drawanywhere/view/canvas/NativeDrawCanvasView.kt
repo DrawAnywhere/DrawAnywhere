@@ -19,6 +19,7 @@ package com.shezik.drawanywhere.view.canvas
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Color as AndroidColor
 import android.view.MotionEvent
 import android.view.View
 import androidx.compose.ui.geometry.Offset
@@ -69,8 +70,19 @@ class NativeDrawCanvasView(
         fingerDrawingEnabled = { viewModel.uiState.value.fingerDrawingEnabled },
     )
 
-    override fun onTouchEvent(event: MotionEvent): Boolean =
-        touchHandler.handleEvent(event)
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (!viewModel.ruler.state.value.isDrawing) {
+            return touchHandler.handleEvent(event)
+        }
+
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> viewModel.ruler.onTouchDown(Offset(event.x, event.y))
+            MotionEvent.ACTION_MOVE -> viewModel.ruler.onTouchMove(Offset(event.x, event.y))
+            MotionEvent.ACTION_UP -> viewModel.ruler.onTouchUp(Offset(event.x, event.y))
+            MotionEvent.ACTION_CANCEL -> viewModel.ruler.onTouchCancel()
+        }
+        return true
+    }
 
     // ── Hover (stylus/mouse size preview) ──────────────────────
 
@@ -111,6 +123,37 @@ class NativeDrawCanvasView(
         isAntiAlias = true
     }
 
+    private val rulerLinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+    }
+
+    private val rulerShadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = 0x66000000
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+    }
+
+    private val rulerNodePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = AndroidColor.WHITE
+        style = Paint.Style.FILL
+    }
+
+    private val reticleFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = 0xCC101820.toInt()
+        style = Paint.Style.FILL
+    }
+
+    private val reticlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = 0xFF63F2FF.toInt()
+        style = Paint.Style.STROKE
+    }
+
+    private val reticleCenterPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = AndroidColor.WHITE
+        style = Paint.Style.FILL
+    }
+
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
 
@@ -126,6 +169,8 @@ class NativeDrawCanvasView(
             stroke.render(canvas, pathPaint)
         }
         canvas.restore()
+
+        drawRuler(canvas)
 
         // ── Hover size preview (screen space, constant border) ────
         touchHandler.hoverState?.let { state ->
@@ -193,6 +238,66 @@ class NativeDrawCanvasView(
         }
     }
 
+    private fun drawRuler(canvas: Canvas) {
+        val density = context.resources.displayMetrics.density
+        val state = viewModel.ruler.state.value
+        rulerLinePaint.color = 0xFF63F2FF.toInt()
+        rulerLinePaint.strokeWidth = 1.5f * density
+        rulerShadowPaint.strokeWidth = 3.5f * density
+
+        state.lines.forEach { drawRulerLine(canvas, it.start, it.end, density) }
+
+        val point1 = state.point1
+        val preview = state.previewPoint
+        if (state.phase == RulerPhase.SETTING_P1 && preview != null) {
+            drawNode(canvas, preview, density)
+        } else if (point1 != null) {
+            if (preview != null) drawRulerLine(canvas, point1, preview, density)
+            else drawNode(canvas, point1, density)
+        }
+
+        state.reticleFinger?.let { finger ->
+            val centerX = finger.x
+            val centerY = finger.y - 120f * density
+            val radius = 22f * density
+            canvas.drawCircle(centerX, centerY, radius, reticleFillPaint)
+            reticlePaint.strokeWidth = 1.5f * density
+            canvas.drawCircle(centerX, centerY, radius, reticlePaint)
+            canvas.drawLine(centerX - radius * 0.72f, centerY, centerX + radius * 0.72f, centerY, reticlePaint)
+            canvas.drawLine(centerX, centerY - radius * 0.72f, centerX, centerY + radius * 0.72f, reticlePaint)
+            canvas.drawCircle(centerX, centerY, 2f * density, reticleCenterPaint)
+        }
+    }
+
+    private fun drawRulerLine(canvas: Canvas, start: Offset, end: Offset, density: Float) {
+        canvas.drawLine(start.x, start.y, end.x, end.y, rulerShadowPaint)
+        canvas.drawLine(start.x, start.y, end.x, end.y, rulerLinePaint)
+        drawNode(canvas, start, density)
+        drawNode(canvas, end, density)
+
+        val dx = end.x - start.x
+        val dy = end.y - start.y
+        val length = kotlin.math.hypot(dx, dy)
+        if (length > 0f) {
+            val midX = (start.x + end.x) / 2f
+            val midY = (start.y + end.y) / 2f
+            val halfTick = 4f * density
+            val perpendicularX = -dy / length * halfTick
+            val perpendicularY = dx / length * halfTick
+            canvas.drawLine(
+                midX - perpendicularX,
+                midY - perpendicularY,
+                midX + perpendicularX,
+                midY + perpendicularY,
+                rulerLinePaint
+            )
+        }
+    }
+
+    private fun drawNode(canvas: Canvas, point: Offset, density: Float) {
+        canvas.drawCircle(point.x, point.y, 3f * density, rulerNodePaint)
+    }
+
     // ── Viewport observation (for HUD updates) ────────────────────
 
     private var viewportScope: CoroutineScope? = null
@@ -202,6 +307,7 @@ class NativeDrawCanvasView(
         viewportScope = CoroutineScope(Dispatchers.Main).apply {
             launch { viewModel.viewport.collect { invalidate() } }
             launch { viewModel.lockMode.collect { invalidate() } }
+            launch { viewModel.ruler.state.collect { invalidate() } }
         }
     }
 

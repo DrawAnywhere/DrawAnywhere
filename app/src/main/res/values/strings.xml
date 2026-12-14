@@ -38,6 +38,9 @@
     <string name="lock_zoom">Lock zoom</string>
     <string name="lock_all">Lock all</string>
     <string name="unlock_all">Unlock all</string>
+    <string name="start_ruler">Start two-point ruler</string>
+    <string name="cancel_ruler">Cancel ruler</string>
+    <string name="undo_last_ruler_line">Undo last ruler line</string>
     <string name="copyright">© 2025–2026 shezik, licensed under AGPLv3 or any later version.</string>
     <string name="licenses" >App icon by Solar Icons, licensed under CC BY 4.0.</string>
 </resources>

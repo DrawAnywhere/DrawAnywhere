@@ -42,6 +42,7 @@ Since v2.0, AI‑generated content has been introduced. The decision was finally
 
 **Drawing tools**
 - Freehand pen, rectangle, and ellipse
+- Two-point precision ruler with automatic touch passthrough while idle, a fine-adjustment reticle, and undo for the last ruler line
 - Laser pointer that auto‑fades after 3 seconds
 - Pixel eraser and stylus‑button stroke eraser
 - Undo / redo up to 50 operations
@@ -60,6 +61,7 @@ Since v2.0, AI‑generated content has been introduced. The decision was finally
 - Horizontal and vertical layout, draggable anywhere on screen via long‑press
 - Auto‑dims after 3 seconds of inactivity
 - Hide canvas instantly, or pass touch events through to the app below
+- Start or cancel the precision ruler and undo its last confirmed line
 - Finger‑drawing toggle for stylus‑only mode
 
 **Convenience**
@@ -72,6 +74,7 @@ Since v2.0, AI‑generated content has been introduced. The decision was finally
 - **Lock your view** — tap the lock button on the toolbar; the HUD shows your current lock state: 🔓 unlock → 🔒🔍 zoom lock → 🔒 lock all.
 - **Draw with precision** — use two‑finger pinch to zoom in; double‑tap with two fingers to snap back to 100%. Triple‑tap with two fingers to recenter.
 - **Clear and passthrough** — turn on `Clear canvas on hide` in Settings to wipe the canvas when you hide it (passthrough is also disabled automatically). Three‑finger double‑tap toggles passthrough on the fly.
+- **Precision ruler** — tap the ruler button, touch or drag to place the first point, release, then touch or drag to place the second point and release to confirm. The precision reticle appears above your finger while dragging. Tap the ruler button again to cancel the unfinished line; use the adjacent undo button to remove the last confirmed ruler line. Touches pass through to the app below whenever the ruler is idle.
 - **Drag to close** — drag the toolbar all the way to the screen bottom to close the app.
 - **Quick start** — disable `Open canvas on start` if you prefer the canvas hidden until you need it.
 

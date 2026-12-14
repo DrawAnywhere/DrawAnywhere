@@ -102,7 +102,7 @@ class MainService : Service() {
                     LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT
         )
-        applyCanvasPassthrough(canvasParams, initialUiState.canvasPassthrough)
+        applyCanvasPassthrough(canvasParams, passthrough = true)
 
         // -------- Setup toolbar (Compose) --------
         toolbarLifecycleOwner.start()
@@ -154,9 +154,24 @@ class MainService : Service() {
         // Observe UI state changes
         serviceScope.launch {
             viewModel.uiState.collect { state ->
-                applyCanvasPassthrough(canvasParams, state.canvasPassthrough)
+                val rulerActive = viewModel.ruler.state.value.isDrawing
+                viewModel.syncCanvasPassthrough(passthrough = !rulerActive)
+                applyCanvasPassthrough(canvasParams, passthrough = !rulerActive)
                 windowManager.updateViewLayout(canvasView, canvasParams)
-                canvasView.visibility = if (state.canvasVisible) View.VISIBLE else View.GONE
+                canvasView.visibility = if (state.canvasVisible || rulerActive) View.VISIBLE else View.GONE
+            }
+        }
+
+        serviceScope.launch {
+            viewModel.ruler.state.collect { state ->
+                viewModel.syncCanvasPassthrough(passthrough = !state.isDrawing)
+                applyCanvasPassthrough(canvasParams, passthrough = !state.isDrawing)
+                windowManager.updateViewLayout(canvasView, canvasParams)
+                canvasView.visibility = if (viewModel.uiState.value.canvasVisible || state.isDrawing) {
+                    View.VISIBLE
+                } else {
+                    View.GONE
+                }
             }
         }
 
