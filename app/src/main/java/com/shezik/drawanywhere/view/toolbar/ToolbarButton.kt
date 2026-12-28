@@ -75,7 +75,9 @@ internal fun createAllToolbarButtons(
     onChangeAutoClearCanvas: (Boolean) -> Unit,
     onChangeVisibleOnStart: (Boolean) -> Unit,
     fingerDrawingEnabled: Boolean,
+    penThroughEnabled: Boolean,
     onChangeFingerDrawingEnabled: (Boolean) -> Unit,
+    onChangePenThroughEnabled: (Boolean) -> Unit,
     onCycleLockMode: () -> Unit,
     lockMode: LockMode,
     onQuitApplication: () -> Unit
@@ -163,7 +165,9 @@ internal fun createAllToolbarButtons(
                 visibleOnStart = uiState.visibleOnStart,
                 onChangeVisibleOnStart = onChangeVisibleOnStart,
                 fingerDrawingEnabled = fingerDrawingEnabled,
+                penThroughEnabled = penThroughEnabled,
                 onChangeFingerDrawingEnabled = onChangeFingerDrawingEnabled,
+                onChangePenThroughEnabled = onChangePenThroughEnabled,
                 onQuitApplication = onQuitApplication
             ) },
             { AboutScreen() }

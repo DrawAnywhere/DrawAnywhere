@@ -30,6 +30,7 @@ class DrawViewModelE2ETest {
             preferencesManager = PreferencesManager(appContext),
             initialUiState = UiState(canvasVisible = canvasVisible, currentPenType = currentPenType),
             initialServiceState = ServiceState(),
+            containsDismissTarget = { _, _ -> false },
             stopService = {}
         )
     }

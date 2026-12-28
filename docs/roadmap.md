@@ -90,4 +90,6 @@
 
 ### 结论
 
-Android 输入管线按 Z-order 派发事件，不支持按 tool type（笔/手指）分流。所有"选择性透传"方案最终都受限于窗口模型本身。Classic 方案（三指双击手动切换 FLAG_NOT_TOUCHABLE）是唯一零缺陷的实现。
+普通悬浮窗按 Z-order 接收输入，无法在收到触摸后按工具类型把同一手势转交给下层窗口。三指双击切换完全穿透仍适用于没有独立笔输入源的设备。
+
+Android 14 起，设备若单独上报手写笔输入，可在「笔写手穿透」模式下让画布保持 FLAG_NOT_TOUCHABLE，并通过 AccessibilityService.setServiceInfo 配置 SOURCE_STYLUS 订阅。系统直接向下层应用派发手指手势，onMotionEvent 将笔事件交给画布。已在 OPPO Pad 3（Android 17）验证。

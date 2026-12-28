@@ -49,6 +49,7 @@ data class UiState(
     val autoClearCanvas: Boolean = false,
     val visibleOnStart: Boolean = true,
     val fingerDrawingEnabled: Boolean = true,
+    val penThroughEnabled: Boolean = false,
     val recentColors: List<Color> = emptyList(),
 
     val currentPenType: PenType = PenType.Pen,
@@ -304,6 +305,11 @@ class DrawViewModel(
 
     fun setFingerDrawingEnabled(state: Boolean) =
         _uiState.update { it.copy(fingerDrawingEnabled = state) }
+
+    fun setPenThroughEnabled(state: Boolean) {
+        if (state && uiState.value.canvasPassthrough) setCanvasPassthrough(false)
+        _uiState.update { it.copy(penThroughEnabled = state) }
+    }
 
     // --- Viewport ---
 

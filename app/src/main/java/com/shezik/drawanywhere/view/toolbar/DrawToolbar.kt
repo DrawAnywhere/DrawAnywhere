@@ -62,7 +62,9 @@ fun DrawToolbar(
         onChangeAutoClearCanvas = viewModel::setAutoClearCanvas,
         onChangeVisibleOnStart = viewModel::setVisibleOnStart,
         fingerDrawingEnabled = uiState.fingerDrawingEnabled,
+        penThroughEnabled = uiState.penThroughEnabled,
         onChangeFingerDrawingEnabled = viewModel::setFingerDrawingEnabled,
+        onChangePenThroughEnabled = viewModel::setPenThroughEnabled,
         onCycleLockMode = viewModel::cycleLockMode,
         lockMode = lockMode,
         onQuitApplication = viewModel::quitApplication
