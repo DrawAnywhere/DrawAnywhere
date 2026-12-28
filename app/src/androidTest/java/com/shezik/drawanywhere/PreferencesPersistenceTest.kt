@@ -18,6 +18,7 @@ class PreferencesPersistenceTest {
         val original = UiState(
             canvasVisible = false,
             autoClearCanvas = true,
+            penThroughEnabled = true,
             visibleOnStart = false,
             currentPenType = PenType.StrokeEraser,
             toolbarOrientation = ToolbarOrientation.VERTICAL,
@@ -27,6 +28,7 @@ class PreferencesPersistenceTest {
         val restored = prefs.getSavedUiState()
 
         assertEquals(original.canvasVisible, restored.canvasVisible)
+        assertEquals(original.penThroughEnabled, restored.penThroughEnabled)
         assertEquals(original.autoClearCanvas, restored.autoClearCanvas)
         assertEquals(original.currentPenType, restored.currentPenType)
         assertEquals(original.toolbarOrientation, restored.toolbarOrientation)

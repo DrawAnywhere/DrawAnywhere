@@ -272,6 +272,7 @@ class NativeDrawCanvasTouchTest {
             preferencesManager = PreferencesManager(appContext),
             initialUiState = UiState(),
             initialServiceState = ServiceState(),
+            containsDismissTarget = { _, _ -> false },
             stopService = {}
         )
         val view = NativeDrawCanvasView(appContext, controller, vm)

@@ -61,6 +61,7 @@ Since v2.0, AI‑generated content has been introduced. The decision was finally
 - Auto‑dims after 3 seconds of inactivity
 - Hide canvas instantly, or pass touch events through to the app below
 - Finger‑drawing toggle for stylus‑only mode
+- **Pen only, touch through** (Android 14+) — enable this in toolbar settings and allow **DrawAnywhere pen input** in Accessibility. Write with a stylus while fingers scroll or zoom the app underneath. Ink stays fixed on screen. Hide the canvas or enable full passthrough to return the pen to the underlying app. Requires a device that reports stylus input separately.
 
 **Convenience**
 - Quick Settings tile to toggle the drawing service — tap again to close

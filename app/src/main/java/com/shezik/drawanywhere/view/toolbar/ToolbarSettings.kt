@@ -1,19 +1,25 @@
 package com.shezik.drawanywhere.view.toolbar
 
+import android.content.Intent
+import android.os.Build
+import android.provider.Settings
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.shezik.drawanywhere.BuildConfig
+import com.shezik.drawanywhere.PenInputService
 import com.shezik.drawanywhere.R
 import com.shezik.drawanywhere.ui.theme.Spacing
 
@@ -26,7 +32,9 @@ internal fun ToolbarControls(
     visibleOnStart: Boolean,
     onChangeVisibleOnStart: (Boolean) -> Unit,
     fingerDrawingEnabled: Boolean,
+    penThroughEnabled: Boolean,
     onChangeFingerDrawingEnabled: (Boolean) -> Unit,
+    onChangePenThroughEnabled: (Boolean) -> Unit,
     onQuitApplication: () -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
@@ -63,11 +71,32 @@ internal fun ToolbarControls(
             isChecked = visibleOnStart,
             onCheckedChange = onChangeVisibleOnStart
         )
-        CheckboxControl(
-            label = stringResource(R.string.finger_drawing),
-            isChecked = fingerDrawingEnabled,
-            onCheckedChange = onChangeFingerDrawingEnabled
-        )
+        if (Build.VERSION.SDK_INT >= 34) {
+            val connected = PenInputService.connected.collectAsState().value
+            val context = LocalContext.current
+            fun openSettings() {
+                context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
+            CheckboxControl(
+                label = stringResource(R.string.pen_through),
+                isChecked = penThroughEnabled,
+                onCheckedChange = {
+                    onChangePenThroughEnabled(it)
+                    if (it && !connected) openSettings()
+                }
+            )
+            if (penThroughEnabled && !connected) {
+                TextButton(onClick = ::openSettings) { Text(stringResource(R.string.pen_setup)) }
+            }
+        }
+        if (Build.VERSION.SDK_INT < 34 || !penThroughEnabled) {
+            CheckboxControl(
+                label = stringResource(R.string.finger_drawing),
+                isChecked = fingerDrawingEnabled,
+                onCheckedChange = onChangeFingerDrawingEnabled
+            )
+        }
         Button(
             onClick = onQuitApplication,
             modifier = Modifier.fillMaxWidth(),

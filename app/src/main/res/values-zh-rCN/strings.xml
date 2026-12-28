@@ -21,6 +21,10 @@
     <string name="vertical">竖向</string>
     <string name="clear_on_hiding_canvas">隐藏画布时清空</string>
     <string name="canvas_visible_on_start">启动时显示画布</string>
+    <string name="pen_through">笔写手穿透</string>
+    <string name="pen_service">DrawAnywhere 手写笔</string>
+    <string name="pen_description">仅在批注层启用时接收手写笔输入，手指直接操作下方应用。不读取屏幕内容。</string>
+    <string name="pen_setup">去无障碍设置开启手写笔</string>
     <string name="finger_drawing">手指绘制</string>
     <string name="quit">退出</string>
     <string name="hide_canvas">隐藏画布</string>

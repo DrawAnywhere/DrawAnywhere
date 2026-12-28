@@ -26,6 +26,7 @@ import android.graphics.PixelFormat
 import android.graphics.Point
 import android.os.Build
 import android.os.IBinder
+import android.view.MotionEvent
 import android.view.Gravity
 import android.view.View
 import android.view.WindowInsets
@@ -44,6 +45,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
@@ -102,7 +104,7 @@ class MainService : Service() {
                     LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT
         )
-        applyCanvasPassthrough(canvasParams, initialUiState.canvasPassthrough)
+        applyCanvasPassthrough(canvasParams, initialUiState.inputMode(false) != CanvasInput.DIRECT)
 
         // -------- Setup toolbar (Compose) --------
         toolbarLifecycleOwner.start()
@@ -153,10 +155,18 @@ class MainService : Service() {
 
         // Observe UI state changes
         serviceScope.launch {
-            viewModel.uiState.collect { state ->
-                applyCanvasPassthrough(canvasParams, state.canvasPassthrough)
+            combine(viewModel.uiState, PenInputService.connected) { state, connected ->
+                state to connected
+            }.collect { (state, connected) ->
+                val mode = state.inputMode(connected)
+                if (mode != CanvasInput.STYLUS) stopPenInput()
+                applyCanvasPassthrough(canvasParams, mode != CanvasInput.DIRECT)
                 windowManager.updateViewLayout(canvasView, canvasParams)
                 canvasView.visibility = if (state.canvasVisible) View.VISIBLE else View.GONE
+                if (mode == CanvasInput.STYLUS && !listening) {
+                    listening = true
+                    PenInputService.listen(::routePen)
+                }
             }
         }
 
@@ -190,7 +200,57 @@ class MainService : Service() {
         isRunning = true
     }
 
+    private fun UiState.inputMode(connected: Boolean) = canvasInput(
+        penThroughEnabled && Build.VERSION.SDK_INT >= 34, canvasVisible, canvasPassthrough, connected
+    )
+
+    private var listening = false
+    private var penTarget: View? = null
+    private val location = IntArray(2)
+
+    private fun stopPenInput() {
+        if (!listening) return
+        listening = false
+        PenInputService.listen(null)
+        if (penTarget != null) {
+            val now = android.os.SystemClock.uptimeMillis()
+            val cancel = MotionEvent.obtain(now, now, MotionEvent.ACTION_CANCEL, 0f, 0f, 0)
+            try { penTarget?.dispatchTouchEvent(cancel) } finally { cancel.recycle() }
+            penTarget = null
+        }
+    }
+
+    // Accessibility events use display coordinates. Keep the DOWN target for
+    // the entire stroke, even when it crosses the floating toolbar.
+    private fun routePen(event: MotionEvent) {
+        if (!listening || !canvasView.isShown) return
+        val action = event.actionMasked
+        val hover = action == MotionEvent.ACTION_HOVER_ENTER ||
+            action == MotionEvent.ACTION_HOVER_MOVE || action == MotionEvent.ACTION_HOVER_EXIT
+        if (action == MotionEvent.ACTION_DOWN) {
+            toolbarView.getLocationOnScreen(location)
+            val x = event.x - location[0]
+            val y = event.y - location[1]
+            penTarget = if (toolbarView.isShown && x >= 0 && y >= 0 &&
+                x < toolbarView.width && y < toolbarView.height) toolbarView else canvasView
+        }
+        val target = if (hover) canvasView else penTarget ?: return
+        target.getLocationOnScreen(location)
+        val local = MotionEvent.obtain(event)
+        try {
+            local.offsetLocation(-location[0].toFloat(), -location[1].toFloat())
+            if (hover) canvasView.onHoverEvent(local) else target.dispatchTouchEvent(local)
+        } finally {
+            local.recycle()
+            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) penTarget = null
+        }
+    }
+
     private fun applyCanvasPassthrough(params: LayoutParams, passthrough: Boolean) {
+        // Android 12+ blocks touches through an untrusted opaque overlay.
+        params.alpha = if (passthrough && Build.VERSION.SDK_INT >= 31)
+            getSystemService(android.hardware.input.InputManager::class.java)
+                .maximumObscuringOpacityForTouch else 1f
         params.flags = if (passthrough)
             params.flags or LayoutParams.FLAG_NOT_TOUCHABLE
         else
@@ -223,6 +283,7 @@ class MainService : Service() {
     override fun onDestroy() {
         super.onDestroy()
         isRunning = false
+        stopPenInput()
         serviceScope.cancel()
         if (::toolbarView.isInitialized && toolbarView.isAttachedToWindow)
             windowManager.removeView(toolbarView)

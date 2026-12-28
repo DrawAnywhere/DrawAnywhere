@@ -28,6 +28,7 @@ class ToolbarGestureTest {
             preferencesManager = PreferencesManager(appContext),
             initialUiState = UiState(),
             initialServiceState = ServiceState(),
+            containsDismissTarget = { _, _ -> false },
             stopService = {}
         )
         composeRule.setContent { DrawToolbar(viewModel = vm) }
@@ -54,6 +55,7 @@ class ToolbarGestureTest {
             preferencesManager = PreferencesManager(appContext),
             initialUiState = UiState(),
             initialServiceState = ServiceState(),
+            containsDismissTarget = { _, _ -> false },
             stopService = {}
         )
         composeRule.setContent { DrawToolbar(viewModel = vm) }

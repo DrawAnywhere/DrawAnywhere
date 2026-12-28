@@ -20,6 +20,10 @@
     <string name="vertical">Vertical</string>
     <string name="clear_on_hiding_canvas">Clear canvas on hide</string>
     <string name="canvas_visible_on_start">Open canvas on start</string>
+    <string name="pen_through">Pen only, touch through</string>
+    <string name="pen_service">DrawAnywhere pen input</string>
+    <string name="pen_description">Captures stylus input only while the drawing layer is active. Fingers control the app underneath. No screen content is read.</string>
+    <string name="pen_setup">Enable pen input in Accessibility</string>
     <string name="finger_drawing">Finger drawing</string>
     <string name="quit">Quit</string>
     <string name="hide_canvas">Hide canvas</string>
